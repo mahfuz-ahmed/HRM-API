@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <!-- Suppress NuGet high-severity vulnerability warnings so they don't
+         terminate commands under PowerShell's ErrorActionPreference=Stop.
+         AutoMapper (GHSA-rvv3-g6hj-g44x) affects all versions; suppress
+         until an unaffected alternative is adopted. -->
+    <NoWarn>$(NoWarn);NU1903;NU1902</NoWarn>
+  </PropertyGroup>
+</Project>

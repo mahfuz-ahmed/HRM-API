@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourStrongPassword123
+    ports:
+      - "1433:1433"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+
+  hrm-api:
+    build:
+      context: .
+      dockerfile: src/Core/HRM.API/Dockerfile
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sql-server;Database=HRM_DB;User Id=sa;Password=YourStrongPassword123;
+      - RabbitMQ__Host=rabbitmq
+      - Redis__ConnectionString=redis:6379
+    depends_on:
+      - sql-server
+      - rabbitmq
+      - redis
+
+  payroll-api:
+    build:
+      context: .
+      dockerfile: src/Microservices/Payroll.API/Dockerfile
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sql-server;Database=Payroll_DB;User Id=sa;Password=YourStrongPassword123;
+      - RabbitMQ__Host=rabbitmq
+    depends_on:
+      - sql-server
+      - rabbitmq
+
+  attendance-api:
+    build:
+      context: .
+      dockerfile: src/Microservices/Attendance.API/Dockerfile
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sql-server;Database=Attendance_DB;User Id=sa;Password=YourStrongPassword123;
+      - RabbitMQ__Host=rabbitmq
+    depends_on:
+      - sql-server
+      - rabbitmq
+
+  gateway:
+    build:
+      context: .
+      dockerfile: src/Gateway.API/Dockerfile
+    ports:
+      - "5000:80"
+    depends_on:
+      - hrm-api
+      - payroll-api
+      - attendance-api

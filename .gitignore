@@ -1,0 +1,52 @@
+# ========================
+# .NET Core
+# ========================
+bin/
+obj/
+
+# Logs
+Logs/
+*.log
+*.txt
+
+# Build
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+build/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+.idea/
+
+# User-specific
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Test
+TestResults/
+
+# OS files
+.DS_Store
+
+# Temp files
+*.swp
+*.*~
+
+# NuGet
+*.nupkg
+project.lock.json
+
+# Local configs (IMPORTANT)
+appsettings.Development.json
+appsettings.Local.json
+local.settings.development.json
+
+# Others
+.fleet/
+.cr/
+.codegpt
