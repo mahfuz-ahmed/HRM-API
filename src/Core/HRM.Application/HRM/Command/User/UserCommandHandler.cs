@@ -86,14 +86,14 @@ namespace HRM.Application
             await _cacheService.RemoveAsync(cacheKey);
 
             // Publish Integration Event to RabbitMQ Message Broker
-            await _publishEndpoint.Publish<Shared.Events.IEmployeeCreatedEvent>(new {
-                EmployeeId = addedUser.Id,
-                FirstName = addedUser.userDetails?.FirstName ?? addedUser.FullName,
-                LastName = addedUser.userDetails?.LastName ?? "",
-                Email = addedUser.Email,
-                DefaultShiftId = 1,
-                TenantId = addedUser.TenantId
-            });
+            await _publishEndpoint.Publish(new Shared.Events.EmployeeCreated(
+                Guid.NewGuid(),
+                addedUser.Id,
+                addedUser.userDetails?.FirstName ?? addedUser.FullName,
+                addedUser.userDetails?.LastName ?? "",
+                addedUser.Email,
+                addedUser.TenantId
+            ));
 
             return addedUser;
         }

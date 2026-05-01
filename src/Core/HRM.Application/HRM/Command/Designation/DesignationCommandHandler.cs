@@ -4,7 +4,6 @@ using HRM.Application.Service;
 using MediatR;
 using HRM.Domain.Common.Errors;
 using AutoMapper;
-using HRM.Application.IRepository.Authentication;
 using HRM.Application.Common.Interfaces;
 
 
@@ -79,14 +78,12 @@ namespace HRM.Application
     {
         private readonly IDesignationRepository _designationRepository;
         private readonly IRedisCacheService _cacheService;
-        private readonly ITokenUser _tokenUser;
         private readonly ITenantProvider _tenantProvider;
 
-        public DeleteDesignationCommandHandler(IDesignationRepository designationRepository, IRedisCacheService cacheService, ITokenUser tokenUser,ITenantProvider tenantProvider)
+        public DeleteDesignationCommandHandler(IDesignationRepository designationRepository, IRedisCacheService cacheService,ITenantProvider tenantProvider)
         {
             _designationRepository = designationRepository;
             _cacheService = cacheService;
-            _tokenUser = tokenUser;
             _tenantProvider = tenantProvider;  
         }
         public async Task<ErrorOr<bool>> Handle(DeleteDesignationCommand command, CancellationToken cancellationToken)
@@ -94,7 +91,7 @@ namespace HRM.Application
 
             //int CompanyId = int.Parse(_tokenUser.GetUserCompanyId());
 
-            int CompanyId = _tenantProvider.CompanyId;
+            int companyId = _tenantProvider.CompanyId;
 
             var designation = await _designationRepository.DesignationGetDataAsync(command.DesignationId);
 
@@ -110,7 +107,7 @@ namespace HRM.Application
             }
 
             // Invalidate cache after insert
-            string cacheKey = CacheKeyHelper<Designation>.GetAllByCompany(CompanyId);
+            string cacheKey = CacheKeyHelper<Designation>.GetAllByCompany(companyId);
             await _cacheService.RemoveAsync(cacheKey);
 
             return await _designationRepository.DeleteDesignationAsync(designation);

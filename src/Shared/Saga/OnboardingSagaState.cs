@@ -12,7 +12,7 @@ namespace Shared.Saga
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
         public string? Email { get; set; }
-        public int TenantId { get; set; }
+        public Guid TenantId { get; set; }
         
         public DateTime CreatedDateTime { get; set; }
         public DateTime UpdatedDateTime { get; set; }

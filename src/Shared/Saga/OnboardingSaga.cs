@@ -63,8 +63,4 @@ namespace Shared.Saga
         
         public Event<Fault<SetupPayrollCommand>> PayrollFailed { get; private set; } = null!;
     }
-
-    // Helper Commands for Saga
-    public record SetupPayrollCommand(Guid CorrelationId, int EmployeeId);
-    public record SetupAttendanceCommand(Guid CorrelationId, int EmployeeId);
 }

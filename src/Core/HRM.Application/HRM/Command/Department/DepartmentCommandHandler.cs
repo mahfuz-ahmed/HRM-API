@@ -1,7 +1,5 @@
-using AutoMapper;
 using ErrorOr;
 using HRM.Application.Common.Interfaces;
-using HRM.Application.IRepository.Authentication;
 using HRM.Application.Service;
 using HRM.Domain.Common.Errors;
 using HRM.Domain.Models.Entity.CompanyModule;
@@ -43,13 +41,11 @@ namespace HRM.Application
         private readonly IDepartmentRepository _departmentRepository;
         private readonly IRedisCacheService _cacheService;
         private readonly ITenantProvider _tenantProvider;
-        private readonly IMapper _mapper;
 
-        public UpdateDepartmentCommandHandler(IDepartmentRepository departmentRepository, IRedisCacheService redisCache,IMapper mapper, ITenantProvider tenantProvider)
+        public UpdateDepartmentCommandHandler(IDepartmentRepository departmentRepository, IRedisCacheService redisCache, ITenantProvider tenantProvider)
         {
             _departmentRepository = departmentRepository;
             _cacheService = redisCache;
-            _mapper = mapper;
             _tenantProvider = tenantProvider;
         }
 
@@ -83,18 +79,18 @@ namespace HRM.Application
     {
         private readonly IDepartmentRepository _departmentRepository;
         private readonly IRedisCacheService _cacheService;
-        private readonly ITokenUser _tokenUser;
+        private readonly ITenantProvider _tenantProvider;
 
-        public DeleteDepartmentCommandHandler(IDepartmentRepository departmentRepository, IRedisCacheService cacheService,ITokenUser tokenUser)
+        public DeleteDepartmentCommandHandler(IDepartmentRepository departmentRepository, IRedisCacheService cacheService,ITenantProvider tenantProvider)
         {
             _departmentRepository = departmentRepository;
             _cacheService = cacheService;
-            _tokenUser = tokenUser;
+            _tenantProvider = tenantProvider;
         }
         public async Task<ErrorOr<bool>> Handle(DeleteDepartmentCommand command, CancellationToken cancellationToken)
         {
 
-            int CompanyId = int.Parse(_tokenUser.GetUserCompanyId());
+            int companyId = _tenantProvider.CompanyId;
 
             var department = await _departmentRepository.DepartmentGetDataAsync(command.DepartmentId);
 
@@ -110,7 +106,7 @@ namespace HRM.Application
             }
 
             // Invalidate cache after insert
-            string cacheKey = CacheKeyHelper<Department>.GetAllByCompany(CompanyId);
+            string cacheKey = CacheKeyHelper<Department>.GetAllByCompany(companyId);
             await _cacheService.RemoveAsync(cacheKey);
 
             return await _departmentRepository.DeleteDepartmentAsync(department);

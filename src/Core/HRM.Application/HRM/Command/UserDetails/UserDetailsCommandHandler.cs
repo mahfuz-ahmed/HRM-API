@@ -50,7 +50,7 @@ namespace HRM.Application
                 addedUserDetails.FirstName ?? string.Empty,
                 addedUserDetails.LastName ?? string.Empty,
                 email,
-                CompanyId
+                user?.TenantId ?? Guid.Empty
             ));
 
             string cacheKey = CacheKeyHelper<UserDetails>.GetAllByCompany(CompanyId);

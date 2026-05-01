@@ -32,6 +32,7 @@ builder.Services.AddMassTransit(x =>
 {
     x.AddConsumer<EmployeeCreatedConsumer>();
     x.AddConsumer<SetupAttendanceConsumer>();
+    x.AddConsumer<AttendanceLoggedConsumer>();
 
     x.UsingRabbitMq((context, cfg) =>
     {

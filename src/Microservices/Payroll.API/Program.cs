@@ -19,6 +19,7 @@ Log.Logger = new LoggerConfiguration()
 builder.Host.UseSerilog();
 
 builder.Services.AddOpenApi();
+builder.Services.AddControllers();
 
 builder.Services.AddHealthChecks()
     .AddSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")!);
@@ -56,6 +57,9 @@ app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseSerilogRequestLogging();
 app.UseHealthChecks("/health");
 
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
 app.MapGet("/", () => "Payroll Microservice is running and listening to events.");
 
 app.Run();
